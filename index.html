@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E9">
+<title>自由线 · 自由有价，取舍有数</title>
+<style>
+  :root{
+    --bg:#FFF6E9; --ink:#241A10; --muted:#8C7B69; --card:#FFFFFF;
+    --yellow:#FFC93C; --orange:#FF7A3D; --pink:#FF5C8A; --green:#2EC4A0; --blue:#4D7CFE; --purple:#9B6BFF;
+    --line:#F0E0CC; --soft:#FFF3D6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html.lock,html.lock body{overflow:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh; padding-bottom:30px;
+    background-image:radial-gradient(#F3DFC2 1.1px,transparent 1.1px); background-size:22px 22px;
+    -webkit-font-smoothing:antialiased;
+  }
+  button,input{font-family:inherit;color:inherit}
+  button{cursor:pointer}
+  .app{max-width:1060px;margin:0 auto;padding:14px 14px 24px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 10px;gap:10px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .logo{width:42px;height:42px;border-radius:14px;background:var(--ink);color:var(--yellow);display:grid;place-items:center;font-weight:900;font-size:22px;border:2px solid var(--ink);box-shadow:3px 3px 0 var(--yellow);flex-shrink:0}
+  .name{font-size:21px;font-weight:900;letter-spacing:.5px;line-height:1.1;white-space:nowrap}
+  .name span{font-size:9px;letter-spacing:1.4px;color:var(--muted);font-weight:800;margin-left:3px}
+  .slogan{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600}
+  .reset{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:7px 12px;font-size:12px;font-weight:800;box-shadow:0 2px 0 var(--ink);flex-shrink:0}
+  .reset:active{transform:translateY(2px);box-shadow:none}
+
+  .creed{display:flex;align-items:center;gap:12px;background:#FFFDF8;border:2px solid var(--ink);border-radius:18px;padding:11px 14px;margin:2px 0 10px;box-shadow:0 3px 0 var(--ink)}
+  .creed-txt{display:flex;flex-direction:column;flex:1;min-width:0}
+  .creed-line{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:700;font-size:15.5px;letter-spacing:1.2px;line-height:1.6;white-space:nowrap}
+  .creed-src{font-size:9.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;margin-top:3px}
+  .seal{width:42px;height:42px;border-radius:9px;background:#C0392B;color:#FFF3E0;display:grid;place-items:center;font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;font-size:15px;letter-spacing:2px;line-height:1.05;writing-mode:vertical-rl;text-align:center;flex-shrink:0;border:2px solid #8E2A1F;box-shadow:2px 2px 0 rgba(142,42,31,.35);transform:rotate(-3deg)}
+
+  .modes{position:sticky;top:0;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 4px;margin:0 -4px;background:rgba(255,246,233,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(36,26,16,.08)}
+  .mode{border:2px solid var(--ink);background:#fff;border-radius:14px;padding:7px 2px;text-align:center;box-shadow:0 2px 0 var(--ink);display:flex;flex-direction:column;gap:1px;line-height:1.15;transition:transform .12s}
+  .mode b{font-size:13px;font-weight:900}
+  .mode small{font-size:9.5px;color:var(--muted);font-weight:600}
+  .mode.on{background:var(--ink);color:#fff}
+  .mode.on small{color:rgba(255,255,255,.62)}
+  .mode:active{transform:translateY(1px)}
+
+  .layout{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+  .layout > *{min-width:0}
+  .card{background:var(--card);border:2px solid var(--ink);border-radius:22px;box-shadow:0 3px 0 var(--ink)}
+  @media(min-width:900px){
+    .layout{grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}
+    .inputs{grid-column:1;grid-row:1}
+    .result{grid-column:2;grid-row:1;position:sticky;top:70px}
+  }
+
+  .hero{padding:15px 16px 14px}
+  .hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .hero-label{font-size:13px;font-weight:800;color:var(--muted)}
+  .hero-basis{font-size:10.5px;font-weight:800;background:var(--soft);border:1.5px solid var(--ink);border-radius:99px;padding:3px 9px;white-space:nowrap}
+  .big{display:flex;align-items:baseline;gap:2px;margin:5px 0 9px;font-weight:900;font-size:clamp(50px,14.5vw,76px);line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .big .unit{font-size:.34em;letter-spacing:0;margin-left:3px;font-weight:900}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .level{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--ink);border-radius:99px;padding:5px 11px;font-weight:800;font-size:12.5px}
+  .real{font-size:11px;font-weight:700;color:var(--muted);background:#fff;border:1.5px dashed var(--line);border-radius:99px;padding:4px 9px}
+  .bar{display:flex;height:16px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#F3E6D3;margin:12px 0 9px}
+  .bar i{display:block;height:100%;transition:width .4s ease}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+  .lg{display:flex;align-items:center;gap:6px;font-size:12px;min-width:0}
+  .dot{width:11px;height:11px;border-radius:4px;border:1.5px solid var(--ink);flex-shrink:0}
+  .lg span.t{color:var(--muted);font-weight:600;white-space:nowrap}
+  .lg b{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:900;font-size:12px;white-space:nowrap}
+  .lg.neg b{color:#119D7E}
+  .cmp-title{font-size:10.5px;color:var(--muted);font-weight:700;margin:14px 0 6px;letter-spacing:.3px}
+  .compare{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .cmp{border:1.5px solid var(--ink);border-radius:12px;padding:6px 7px;background:#fff;display:flex;flex-direction:column;gap:1px;min-width:0;text-align:left;font-family:inherit;color:var(--ink);transition:transform .1s}
+  .cmp:active{transform:translateY(1px)}
+  .cmp small{font-size:9.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+  .cmp b{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cmp.on{background:var(--soft);box-shadow:inset 0 -3px 0 #C0392B}
+  .cmp-note{font-size:10px;color:var(--muted);line-height:1.55;margin-top:6px}
+  .progress{margin-top:13px}
+  .pg-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:5px}
+  .pg-head b{color:var(--ink);font-size:12px;font-weight:900}
+  .pg-track{height:8px;background:#F1E3D0;border-radius:99px;overflow:hidden;border:1.5px solid var(--ink)}
+  .pg-fill{height:100%;background:var(--yellow);border-radius:99px;transition:width .4s ease}
+  .pg-fill.done{background:var(--green)}
+  .pg-eta{font-size:11px;color:var(--muted);line-height:1.6;margin-top:7px}
+  .pg-eta b{color:var(--ink);font-weight:900}
+
+  .fun{margin-top:12px;background:#FFF7E6;border:2px dashed var(--orange);border-radius:18px;padding:11px 14px;font-size:13px;line-height:1.85}
+  .fun b{font-weight:900;color:var(--ink)}
+  .fun .ln{display:block}
+  .warn{margin-top:12px;background:#FFE9EE;border:2px solid var(--pink);border-radius:16px;padding:10px 12px;font-size:12px;line-height:1.65;font-weight:700;color:#B01B46}
+
+  .trade{margin-top:12px;padding:14px 15px 12px}
+  .trade-head{display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .trade-tag{font-size:10px;font-weight:900;letter-spacing:2px;background:var(--ink);color:#fff;border-radius:6px;padding:4px 6px;writing-mode:vertical-rl;line-height:1;flex-shrink:0}
+  .trade-head h3{font-size:15.5px;font-weight:900;line-height:1.25}
+  .trade-head p{font-size:11px;color:var(--muted);margin-top:2px}
+  .trade-list{display:flex;flex-direction:column;margin-top:6px}
+  .tr{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
+  .tr:last-child{border-bottom:none}
+  .tri{font-size:15px;flex-shrink:0}
+  .trt{font-weight:700;color:var(--ink);white-space:nowrap}
+  .trv{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+  .trade-foot{font-size:10.5px;color:var(--muted);line-height:1.65;margin-top:6px}
+
+  .in-card{padding:4px 16px 6px}
+  .grp{display:flex;align-items:center;gap:8px;padding:14px 0 3px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.6px}
+  .grp::after{content:"";flex:1;height:1px;background:var(--line)}
+  .row{width:100%;display:flex;align-items:center;gap:11px;padding:11px 0;background:none;border:none;border-bottom:1px dashed var(--line);text-align:left;min-height:60px}
+  .row:last-child{border-bottom:none}
+  .row:active .ric{transform:scale(.94)}
+  .ric{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;border:1.5px solid var(--ink);flex-shrink:0;transition:transform .12s}
+  .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .rt b{font-size:14.5px;font-weight:800;line-height:1.3}
+  .rt span{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rv{display:flex;align-items:baseline;flex-shrink:0;font-weight:900;font-size:15.5px;font-variant-numeric:tabular-nums}
+  .rv em{font-style:normal}
+  .rv i{font-style:normal;font-size:10px;color:var(--muted);font-weight:700;margin-left:2px}
+  .rv u{text-decoration:none;color:#B9A996;font-weight:400;font-size:18px;margin-left:5px;line-height:1}
+  .row.kids,.row.rel-row,.row.city-row{cursor:default}
+  .rel-picker{display:flex;gap:4px;flex-shrink:0}
+  .rel-btn{border:1.5px solid var(--ink);background:#fff;border-radius:8px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap}
+  .rel-btn.on{background:var(--pink);color:#fff}
+  .row.city-row{flex-wrap:wrap}
+  .city-row .rel-btn{padding:5px 6px}
+  .city-row .rel-btn.on{background:var(--yellow);color:var(--ink)}
+  .city-ref{flex-basis:100%;padding-left:49px;margin-top:-3px;font-size:10.5px;line-height:1.6;color:var(--muted);font-weight:700}
+  .warn div + div{margin-top:4px}
+  .stepper{display:flex;align-items:center;gap:9px}
+  .stepbtn{width:34px;height:34px;border-radius:11px;border:2px solid var(--ink);background:#fff;font-size:19px;font-weight:900;box-shadow:0 2px 0 var(--ink);display:grid;place-items:center;line-height:1}
+  .stepbtn:active{transform:translateY(2px);box-shadow:none}
+  .stepper em{font-style:normal;font-size:19px;font-weight:900;min-width:16px;text-align:center}
+
+  details.adv{margin-top:12px;overflow:hidden}
+  details.adv summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none;display:flex;align-items:center;gap:8px;padding:14px 16px}
+  details.adv summary::-webkit-details-marker{display:none}
+  details.adv summary::after{content:"＋";margin-left:auto;font-weight:900;color:var(--muted)}
+  details.adv[open] summary::after{content:"－"}
+  details.adv summary small{font-size:10px;color:var(--muted);font-weight:600;margin-left:2px}
+  .adv-rows{padding:0 16px 4px}
+  .note{font-size:11px;color:var(--muted);line-height:1.7;padding:0 16px 14px}
+
+  .sheet-wrap{position:fixed;inset:0;z-index:60;visibility:hidden;pointer-events:none}
+  .sheet-wrap.on{visibility:visible;pointer-events:auto}
+  .backdrop{position:absolute;inset:0;background:rgba(36,26,16,.52);opacity:0;transition:opacity .22s}
+  .sheet-wrap.on .backdrop{opacity:1}
+  .sheet{position:absolute;left:50%;bottom:0;width:min(100%,520px);background:#fff;border-radius:26px 26px 0 0;border-top:3px solid var(--ink);padding:8px 18px calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,106%);transition:transform .3s cubic-bezier(.2,.85,.25,1);max-height:88vh;overflow:auto}
+  .sheet-wrap.on .sheet{transform:translate(-50%,0)}
+  .grab{width:40px;height:4px;border-radius:99px;background:#E5D5BF;margin:2px auto 12px}
+  .sh-head{display:flex;align-items:flex-start;gap:10px}
+  .sh-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;border:1.5px solid var(--ink);flex-shrink:0}
+  .sh-head h3{font-size:16px;font-weight:900;line-height:1.3}
+  .sh-head p{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .sh-close{margin-left:auto;width:32px;height:32px;border-radius:99px;border:1.5px solid var(--ink);background:#fff;font-size:15px;flex-shrink:0}
+  .sh-val{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 4px}
+  .sbtn{width:44px;height:44px;border-radius:14px;border:2px solid var(--ink);background:#fff;font-size:24px;font-weight:900;box-shadow:0 3px 0 var(--ink);display:grid;place-items:center;line-height:1;flex-shrink:0}
+  .sbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .sh-val input{width:132px;border:none;border-bottom:2px dashed #DCC9AE;background:transparent;text-align:center;font-size:36px;font-weight:900;padding:2px 0;outline:none;font-variant-numeric:tabular-nums;border-radius:0}
+  .sh-val span{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
+  #shRange{width:100%;margin-top:14px}
+  input[type=range]{-webkit-appearance:none;appearance:none;height:16px;border-radius:99px;background:#F3E6D3;border:2px solid var(--ink);outline:none;display:block}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+  input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:var(--yellow);border:3px solid var(--ink);cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+  .chip{border:2px solid var(--ink);background:#fff;border-radius:99px;padding:7px 12px;font-size:12.5px;font-weight:800;transition:background .12s}
+  .chip.on{background:var(--yellow)}
+  .sh-live{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;background:#FFF7E6;border:1.5px dashed var(--orange);border-radius:14px;padding:10px 13px;font-size:12px;color:var(--muted);font-weight:700}
+  .sh-live b{font-size:15px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+  .sh-ok{width:100%;margin-top:12px;border:2px solid var(--ink);border-radius:16px;background:var(--ink);color:#fff;padding:14px;font-size:16px;font-weight:900;box-shadow:0 4px 0 #B9A996}
+  .sh-ok:active{transform:translateY(3px);box-shadow:none}
+  @media(min-width:900px){ .sheet{max-height:84vh} }
+
+  .actions{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin-top:12px;min-width:0}
+  .act{border:2px solid var(--ink);border-radius:16px;background:#fff;padding:13px 6px;font-size:13.5px;font-weight:900;box-shadow:0 3px 0 var(--ink);text-align:center;min-width:0}
+  .act:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+  .act.primary{background:var(--yellow)}
+
+  .modal{position:fixed;inset:0;background:rgba(36,26,16,.62);display:none;align-items:center;justify-content:center;z-index:70;padding:16px}
+  .modal.on{display:flex}
+  .mbox{background:#fff;border:3px solid var(--ink);border-radius:22px;padding:14px;max-width:400px;width:100%;max-height:94vh;overflow:auto;text-align:center}
+  .mbox img{width:100%;border-radius:14px;border:2px solid var(--ink);display:block}
+  .mrow{display:flex;gap:8px;margin-top:12px}
+  .mrow button{flex:1;border:2px solid var(--ink);border-radius:14px;padding:12px;font-weight:900;font-size:14px}
+  .btn-y{background:var(--yellow)}
+  .btn-w{background:#fff}
+  .mbox .hint{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:700;z-index:90;opacity:0;pointer-events:none;transition:all .25s;white-space:nowrap}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  [hidden]{display:none !important}
+  footer{text-align:center;color:var(--muted);font-size:11px;line-height:1.9;margin-top:20px;padding:0 8px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo">自</div>
+      <div>
+        <div class="name">自由线<span>FREELINE</span></div>
+        <div class="slogan">自由有价，取舍有数</div>
+      </div>
+    </div>
+    <button class="reset" id="resetBtn" type="button">重置</button>
+  </header>
+
+  <div class="creed" aria-label="口径">
+    <div class="creed-txt">
+      <span class="creed-line">爱情诚可贵，生命价更高。</span>
+      <span class="creed-line">若为自由故，二者皆可抛。</span>
+      <span class="creed-src">—— 改自裴多菲《自由与爱情》</span>
+    </div>
+    <div class="seal">自由</div>
+  </div>
+
+  <nav class="modes" id="modes" aria-label="计算模式">
+    <button class="mode on" data-mode="1" type="button"><b>我要多少钱</b><small>算出自由线</small></button>
+    <button class="mode" data-mode="2" type="button"><b>我有这些钱</b><small>每月能花</small></button>
+    <button class="mode" data-mode="3" type="button"><b>每月存多少</b><small>几年能自由</small></button>
+  </nav>
+
+  <div class="layout">
+
+    <section class="result">
+      <div class="card hero">
+        <div class="hero-top">
+          <span class="hero-label" id="heroLabel">你的自由价码</span>
+          <span class="hero-basis" id="heroBasis">到90岁</span>
+        </div>
+        <div class="big"><span id="bigNum">0</span><span class="unit" id="bigUnit">万</span></div>
+        <div class="tags">
+          <span class="level" id="heroLevel">🌱 计算中</span>
+          <span class="real" id="heroReal">实际回报2.5%</span>
+        </div>
+        <div id="barWrap">
+          <div class="bar" id="bar"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div id="cmpWrap">
+          <div class="cmp-title">同一组数，活到不同岁数</div>
+          <div class="compare" id="compare"></div>
+          <div class="cmp-note">生命是有限的：每多活5年，就多一段生活费。寿命越长，自由的价码越高。</div>
+        </div>
+        <div class="progress" id="progress">
+          <div class="pg-head"><span id="pgText">已攒 —</span><b id="pgPct">—</b></div>
+          <div class="pg-track"><div class="pg-fill" id="pgFill" style="width:0%"></div></div>
+          <div class="pg-eta" id="pgEta"></div>
+        </div>
+      </div>
+
+      <div class="fun" id="fun"></div>
+      <div class="card trade" id="trade"></div>
+      <div class="warn" id="warn" hidden></div>
+    </section>
+
+    <section class="inputs">
+      <div class="card in-card" id="inputCard"></div>
+      <details class="card adv" id="advBox">
+        <summary>进阶假设<small>回报 · 通胀 · 教育/医疗涨价</small></summary>
+        <div class="adv-rows" id="advRows"></div>
+        <p class="note">所有金额都是今天的购买力。实际回报按费雪公式 (1+回报)/(1+通胀)−1 计算，可以是负数；教育、医疗在通胀之外各自再涨价。</p>
+      </details>
+    </section>
+  </div>
+
+  <footer>
+    口径交叉验证（马克思 + 恩格斯《家庭、私有制和国家的起源》 + 西方经济学 + 官方社会经济调研）：<br>
+    ① <strong>马克思</strong>：自由线 = 买断未来「必要劳动时间」的价码——劳动力再生产所需生活资料的现值；<br>
+    ② <strong>恩格斯</strong>：家庭/关系是再生产的<strong>社会组织形式</strong>（历史的、可变的），不是婚恋本身；个体家庭把原本社会化的再生产私有化，是成本个体化的根源；搭子协作 = 用社会分工把再生产外包；<br>
+    ③ <strong>西方经济学</strong>：生命周期假说（消费平滑）支撑「以消费而非收入度量自由线」；家庭规模经济（Becker）与交易成本（Coase）共同决定「搭子探针 = 规模经济 − 交易成本」的净效应；<br>
+    ④ <strong>官方口径</strong>：可支配收入（国家统计局）= 工资性 + 经营净 + 财产净 + 转移净 − 个税 − 社保，是<strong>收入端</strong>；本工具「每月生活费」是<strong>消费端</strong>，对应统计局八大类消费支出中的非居住项（房租单独列），二者不要混用。FIRE 4%规则（Trinity Study, 1998）给的是25倍年支出，本工具用「有限寿命 + 费雪实际回报」更精确；《中国生育成本报告2024》（育娲人口研究）支撑养娃成本参考；央行《中国城镇居民家庭资产负债情况调查》（2019）支撑「住房占家庭资产近七成」的判断。<br>
+    生命有限，只算到预期寿命；资源有限，多要一样就少一样。仅供规划参考，不构成投资建议。
+  </footer>
+</div>
+
+<div class="sheet-wrap" id="sheetWrap" aria-hidden="true">
+  <div class="backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <div class="sh-head">
+      <span class="sh-ic" id="shIcon">🍜</span>
+      <div>
+        <h3 id="shTitle">参数</h3>
+        <p id="shHint"></p>
+      </div>
+      <button class="sh-close" data-close type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="sh-val">
+      <button class="sbtn" id="shMinus" type="button" aria-label="减少">−</button>
+      <input id="shVal" inputmode="decimal" autocomplete="off">
+      <span id="shUnit"></span>
+      <button class="sbtn" id="shPlus" type="button" aria-label="增加">+</button>
+    </div>
+    <input type="range" id="shRange">
+    <div class="chips" id="shChips"></div>
+    <div class="sh-live"><span>实时结果</span><b id="shLive">—</b></div>
+    <button class="sh-ok" data-close type="button">完成</button>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <img id="cardImg" alt="结果卡片" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+    <div class="mrow">
+      <button class="btn-y" id="dlCard" type="button">保存图片</button>
+      <button class="btn-w" id="closeCard" type="button">关闭</button>
+    </div>
+    <p class="hint">按钮没反应时，长按或右键图片也能保存。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   自由线 FREELINE · 规划引擎（马恩 + 恩格斯 + 西方经济学 + 官方口径）
+   所有金额均为「今天的购买力」。
+   实际回报r = (1+名义回报)/(1+通胀) − 1（费雪精确式，可为负）。
+
+   口径交叉验证：
+   ① 马克思：自由线 = 买断未来「必要劳动时间」的价码，即劳动力再生产所需生活资料的现值；
+      本工具用「每月生活费」表达劳动力再生产的消费成本，语义与马克思一致。
+   ② 恩格斯《家庭、私有制和国家的起源》：
+      - 家庭是历史的、可变的再生产社会组织形式，不是自然的/婚恋本身；
+      - 个体家庭把原本社会化的再生产私有化，是成本个体化的根源；
+      - 搭子协作 = 用社会分工把再生产重新外包出去，降低个体成本。
+   ③ 西方经济学：
+      - 生命周期假说（Modigliani）：消费平滑，以「消费」而非「收入」度量自由线；
+      - 家庭规模经济（Becker）：共享住房、耐用消费品、餐饮降低人均成本；
+      - 交易成本（Coase）：关系维护、人情往来构成成本；
+      - 搭子探针估算「规模经济 − 交易成本」的净效应。
+   ④ 官方社会经济调研口径：
+      - 国家统计局：可支配收入 = 工资性 + 经营净 + 财产净 + 转移净 − 个税 − 社保，是收入端；
+      - 统计局八大类消费支出：食品烟酒、衣着、居住、生活用品及服务、交通通信、
+        教育文化娱乐、医疗保健、其他；本工具「每月生活费」= 消费端，对应非居住项，房租单独列；
+      - 央行《中国城镇居民家庭资产负债情况调查》（2019）：住房占家庭资产近七成；
+      - 育娲人口《中国生育成本报告2024》：全国0-17岁平均53.8万元；
+      - Trinity Study (1998) / FIRE 4%规则：25倍年支出，本工具用「有限寿命 + 费雪实际回报」更精确。
+
+   关键命名澄清：
+     - 「可支配收入」是收入端统计口径，本工具不使用此项；
+     - 「每月生活费」是消费端，对应自由后「每年要花多少钱」，正是自由线需要覆盖的对象；
+     - 「每月存款」直接填，而非从「可支配收入 − 消费」推导——因为存款意愿/能力因人而异，直接填更直观。
+
+   现金流从今年起按年离散（年末）：
+     - 生活费/房租/关系人情：每年1次，持续到预期寿命；
+     - 孩子：按定居城市的参考成本，从今年起养，18年平摊，教育额外涨价；
+     - 父母养老：从今年起持续到预期寿命；
+     - 医疗：期末一次性储备，医疗额外涨价；
+     - 买房：在退休（自由）当年一次性支出；
+     - 退休金：到领取年龄起，按年支付到预期寿命；
+     - 家人托举：从今年起持续到预期寿命，作为抵减。
+   现值口径：站在第y年看「从y+1年起」的剩余现金流，折现y次到今天的购买力。
+   ===================================================================== */
+const DEFAULTS = {
+  age:40, life:90, city:'tier2',
+  asset:100, savings:5000, years:15,
+  x:10000, rent:2500,
+  rel:'single', relCost:300,
+  n:1, h:0, m:35,
+  elder:1000,
+  support:0,
+  ret:4.5, inf:2, gEdu:2, gMed:2, pensionAge:60, pension:3000
+};
+const CITY = {
+  tier1:{ name:'一线城市', short:'一线', sub:'北上广深', x:15000, rent:5000, house:500, kid:100, med:60 },
+  tier2:{ name:'二线省会', short:'二线', sub:'省会 / 强二线', x:10000, rent:2500, house:250, kid:60, med:35 },
+  other:{ name:'其他城市', short:'其他', sub:'三四线及以下', x:6000, rent:1200, house:100, kid:40, med:25 }
+};
+function cityOf(st){ return CITY[st.city] || CITY.tier2; }
+function kidCostOf(st){ return cityOf(st).kid; }
+function kidAnnualOf(st){ return kidCostOf(st) * 1e4 / 18; }
+/* 关系状态：不分异性/同性、婚恋/非婚恋，只分「单身」与「有伴侣」。
+   relCost = 你自己为关系/人情多掏的钱，不含对方收入或共同账户。 */
+const REL_COST = { single:300, partner:2500 };
+const REL_LABEL = { single:'单身', partner:'有伴侣' };
+
+let S = Object.assign({}, DEFAULTS);
+let mode = 1;
+const COLORS = {
+  life:'#FFC93C', kid:'#FF5C8A', med:'#2EC4A0', house:'#4D7CFE',
+  neg:'#176B57', rel:'#FF9F43', elder:'#9B6BFF'
+};
+const $ = s => document.querySelector(s);
+
+function wanParts(y){
+  const w = y / 1e4;
+  if (w >= 1e4) return { n:(w/1e4).toFixed(2).replace(/\.?0+$/,''), u:'亿' };
+  if (w >= 1000) return { n:Math.round(w).toLocaleString('zh-CN'), u:'万' };
+  return { n:(Math.round(w*10)/10).toLocaleString('zh-CN'), u:'万' };
+}
+function fmtWan(y){ const p = wanParts(y); return p.n + p.u; }
+function yuan(v){ return Math.round(v).toLocaleString('zh-CN'); }
+function realRateOf(st){ return (1 + st.ret/100) / (1 + st.inf/100) - 1; }
+function horizonOf(st){ return Math.max(1, Math.round(st.life - st.age)); }
+
+function pvf(T, g, r){
+  if (T <= 0) return 0;
+  const q = (1 + g) / (1 + r);
+  if (Math.abs(q - 1) < 1e-9) return T;
+  return q * (1 - Math.pow(q, T)) / (1 - q);
+}
+
+/* 站在「今天起第y年」时点，未来所有现金流的现值（今天的购买力）。
+   x是「每月生活费」= 消费端（对应统计局八大类非居住项），
+   不是「可支配收入」= 收入端（总收入 − 个税 − 社保）。
+   net可以为负（转移支付多于支出）。 */
+function flowsAt(st, y){
+  const r = realRateOf(st), T = horizonOf(st);
+  const rem = Math.max(0, T - y);
+  const F = pvf(rem, 0, r);
+  const gE = st.gEdu / 100, gM = st.gMed / 100;
+
+  const lifePV = 12 * st.x * F;                 // 生活费（消费端，非收入）
+  const rentPV = 12 * st.rent * F;
+  const relPV = 12 * (st.relCost || 0) * F;
+
+  const kidYears = Math.max(0, Math.min(18, T) - y);
+  const kidsPV = (st.n > 0 && kidYears > 0)
+    ? (st.n * kidAnnualOf(st)) * Math.pow((1 + gE) / (1 + r), y) * pvf(kidYears, gE, r)
+    : 0;
+
+  const medPV = st.m * 1e4 * Math.pow((1 + gM) / (1 + r), T) * Math.pow(1 + r, y);
+  const house = st.h * 1e4;
+
+  const p0 = Math.max(1, Math.round(st.pensionAge - st.age));
+  const a = Math.max(y + 1, p0);
+  const pensionPV = a <= T ? 12 * st.pension * (pvf(T - y, 0, r) - pvf(a - 1 - y, 0, r)) : 0;
+
+  // 父母养老：从今年起持续到预期寿命（不再单设年限）
+  const elderPV = 12 * (st.elder || 0) * F;
+
+  // 家人托举（家庭内转移支付）：从今年起持续到预期寿命（不再单设年限）
+  const supportPV = 12 * (st.support || 0) * F;
+
+  const gross = lifePV + rentPV + relPV + kidsPV + medPV + house + elderPV;
+  const net = gross - pensionPV - supportPV;
+  return { r, T, F, lifePV, rentPV, relPV, kidsPV, medPV, house, elderPV, pensionPV, supportPV, gross, net };
+}
+
+function calc(st = S){
+  const f = flowsAt(st, 0);
+  return Object.assign({}, f, { total: Math.max(0, f.net) });
+}
+
+function targetAtYears(st, y){
+  if (y >= horizonOf(st)) return 0;
+  return Math.max(0, flowsAt(st, y).net);
+}
+
+function perMonthForYears(st, y){
+  const target = targetAtYears(st, y);
+  const r = realRateOf(st), i = Math.pow(1 + r, 1/12) - 1, nM = Math.max(1, y * 12);
+  const need = target - st.asset * 1e4 * Math.pow(1 + r, y);
+  if (need <= 0) return 0;
+  if (Math.abs(i) < 1e-12) return need / nM;
+  return need * i / (Math.pow(1 + i, nM) - 1);
+}
+
+function fvAnnuity(m, months, i){
+  if (months <= 0) return 0;
+  if (Math.abs(i) < 1e-12) return m * months;
+  return m * (Math.pow(1 + i, months) - 1) / i;
+}
+function wealthAt(st, y, extraAnnual = 0){
+  const r = realRateOf(st), i = Math.pow(1 + r, 1/12) - 1;
+  const n1 = Math.min(y, 18) * 12, n2 = Math.max(0, y - 18) * 12;
+  const m1 = Math.max(0, st.savings - extraAnnual / 12);
+  const fvSave = fvAnnuity(m1, n1, i) * Math.pow(1 + i, n2) + fvAnnuity(st.savings, n2, i);
+  return st.asset * 1e4 * Math.pow(1 + r, y) + fvSave;
+}
+function yearsToFreedom(st, extraAnnual = 0){
+  const T = horizonOf(st);
+  const maxY = Math.min(80, T - 0.05);
+  if (maxY <= 0) return 0;
+  const cover = y => wealthAt(st, y, extraAnnual) + 1e-6 >= targetAtYears(st, y);
+  if (cover(0)) return 0;
+  const step = 0.5;
+  let hi = null;
+  for (let y = step; y <= maxY + 1e-9; y += step){ if (cover(y)){ hi = y; break; } }
+  if (hi === null) return null;
+  let lo = hi - step;
+  for (let k = 0; k < 26; k++){
+    const mid = (lo + hi) / 2;
+    if (cover(mid)) hi = mid; else lo = mid;
+  }
+  return hi;
+}
+
+function yearsToAccumulate(target, monthly, r){
+  if (target <= 0) return 0;
+  if (monthly <= 0) return null;
+  const i = Math.pow(1 + r, 1/12) - 1;
+  if (Math.abs(i) < 1e-12) return target / (monthly * 12);
+  const x = 1 + target * i / monthly;
+  if (x <= 0) return null;
+  return Math.log(x) / Math.log(1 + i) / 12;
+}
+
+function level1(total){
+  if (total <= 0) return ['🎉','不靠本金也能过','#D9F7EF'];
+  const w = total / 1e4;
+  if (w < 150) return ['🌱','小确幸自由','#D9F7EF'];
+  if (w < 300) return ['🏡','安稳躺平型','#FFF0C2'];
+  if (w < 600) return ['🚗','中产自由型','#E3EBFF'];
+  if (w < 1500) return ['🛥','体面自由型','#FFE1EA'];
+  return ['🚀','野心家本家','#EDE4FF'];
+}
+
+const META = {
+  asset:{icon:'🏦',bg:'#D9F7EF',label:'现有资产',hint:'不含不动产',unit:'万',min:0,max:3000,step:5,dec:0,chips:[[50,'50万'],[100,'100万'],[200,'200万'],[500,'500万'],[1000,'1000万']]},
+  savings:{icon:'🐷',bg:'#FFF0C2',label:'每月存款',hint:'收入减去开销后，能长期存下的钱',unit:'元/月',min:0,max:50000,step:500,dec:0,chips:[[0,'存不下'],[3000,'3千'],[5000,'5千'],[10000,'1万'],[20000,'2万']]},
+  years:{icon:'⏳',bg:'#EDE4FF',label:'目标年限',hint:'想在多少年后实现自由',unit:'年',min:1,max:50,step:1,dec:0,chips:[[5,'5年'],[10,'10年'],[15,'15年'],[20,'20年'],[30,'30年']]},
+  x:{icon:'🍜',bg:'#FFF0C2',label:'每月生活费',hint:'不上班后每月要花的钱（吃饭、旅行、娱乐…），按今天的购买力；不含房租、养娃、人情。是消费端口径，不是可支配收入',unit:'元/月',min:1000,max:100000,step:500,dec:0,chips:[[3000,'极简3千'],[6000,'舒适6千'],[10000,'体面1万'],[15000,'一线1.5万'],[30000,'宽裕3万']]},
+  rent:{icon:'🔑',bg:'#E3EBFF',label:'每月房租',hint:'一直租房就填；住家里或已有房填0',unit:'元/月',min:0,max:20000,step:100,dec:0,chips:[[0,'不租'],[1500,'1500'],[3000,'3000'],[5000,'5000'],[8000,'8000']]},
+  relCost:{icon:'🎁',bg:'#FFF0C2',label:'每月关系支出',hint:'礼物、共同活动、份子钱等；单身也有朋友人情，有伴侣通常更高',unit:'元/月',min:0,max:20000,step:100,dec:0,chips:[[0,'没有'],[300,'单身300'],[1000,'1000'],[2500,'有伴侣2500'],[5000,'高消费5000']]},
+  elder:{icon:'👴',bg:'#FFF0C2',label:'每月给家人养老',hint:'给父母的赡养费，从今年起持续到你规划的最后一年（寿命）',unit:'元/月',min:0,max:20000,step:100,dec:0,chips:[[0,'不用给'],[1000,'1000'],[2000,'2000'],[3000,'3000'],[5000,'5000']]},
+  support:{icon:'🫶',bg:'#D9F7EF',label:'每月被家人托举',hint:'父母/伴侣的补贴，持续到你规划的最后一年；只填净到手，别和给家人养老互相倒手',unit:'元/月',min:0,max:20000,step:100,dec:0,chips:[[0,'不托举'],[1000,'1000'],[3000,'3000'],[5000,'5000'],[8000,'8000']]},
+  m:{icon:'🏥',bg:'#D9F7EF',label:'看病预留',hint:'今天的购买力，按当地参考预留；之后会按医疗涨价变贵',unit:'万',min:0,max:500,step:5,dec:0},
+  h:{icon:'🏠',bg:'#FFF0C2',label:'买房预算',hint:'打算自由时买；一直租房或已有房填0（参考价随城市变）',unit:'万',min:0,max:3000,step:10,dec:0},
+  age:{icon:'🎂',bg:'#FFF0C2',label:'现在多少岁',hint:'决定还剩多少年要养',unit:'岁',min:18,max:70,step:1,dec:0,chips:[[25,'25'],[30,'30'],[35,'35'],[40,'40'],[50,'50']]},
+  life:{icon:'🏁',bg:'#FFF0C2',label:'预期活到多少岁',hint:'生命有限，按这个岁数把本金用完（默认90）',unit:'岁',min:70,max:105,step:1,dec:0,chips:[[80,'80'],[85,'85'],[90,'90'],[95,'95'],[100,'100']]},
+  pensionAge:{icon:'🧓',bg:'#D9F7EF',label:'几岁开始领退休金',hint:'社保、年金等，按政策或你的计划填',unit:'岁',min:40,max:80,step:1,dec:0,chips:[[50,'50'],[55,'55'],[60,'60'],[65,'65']]},
+  pension:{icon:'💴',bg:'#D9F7EF',label:'退休金每月多少',hint:'按今天的购买力填，0 = 不指望它',unit:'元/月',min:0,max:20000,step:100,dec:0,chips:[[0,'不指望'],[2000,'2千'],[3500,'3.5千'],[6000,'6千']]},
+  ret:{icon:'📈',bg:'#FFE1EA',label:'长期投资年回报率',hint:'股债合理配置，大约4%–5%',unit:'%',min:1,max:10,step:0.1,dec:1,chips:[[3,'保守3%'],[4.5,'均衡4.5%'],[6,'积极6%']]},
+  inf:{icon:'📉',bg:'#E3EBFF',label:'长期通胀率',hint:'长期平均大约2%',unit:'%',min:0,max:6,step:0.1,dec:1,chips:[[1,'1%'],[2,'2%'],[3,'3%']]},
+  gEdu:{icon:'📚',bg:'#FFE1EA',label:'教育额外涨价',hint:'教育支出比物价每年多涨多少',unit:'%/年',min:0,max:6,step:0.5,dec:1,chips:[[0,'0'],[2,'2%'],[4,'4%']]},
+  gMed:{icon:'💊',bg:'#D9F7EF',label:'医疗额外涨价',hint:'医疗支出比物价每年多涨多少',unit:'%/年',min:0,max:6,step:0.5,dec:1,chips:[[0,'0'],[2,'2%'],[4,'4%']]}
+};
+
+const GROUPS = [
+  { title:'起点', sub:'在哪、手里有什么', keys:['city','asset','savings','years'] },
+  { title:'日常', sub:'不上班以后每月怎么花', keys:['x','rent'] },
+  { title:'感情', sub:'单身或有伴侣，人情支出不同', keys:['rel','relCost'] },
+  { title:'家庭', sub:'孩子、父母养老、家人托举、房和病（养老/托举均持续到寿命）', keys:['n','elder','support','h','m'] },
+  { title:'时间', sub:'决定要养多少年', keys:['age','life','pensionAge','pension'] }
+];
+
+function chipsFor(key){
+  const p = cityOf(S);
+  if (key === 'h'){
+    const a = Math.round(p.house * 0.6), b = Math.round(p.house * 1.6);
+    return [[0,'不买'],[a,'紧凑' + a + '万'],[p.house,'参考' + p.house + '万'],[b,'改善' + b + '万']];
+  }
+  if (key === 'm'){
+    const a = Math.round(p.med * 0.7), b = Math.round(p.med * 1.8);
+    return [[0,'不预留'],[a,'基础' + a + '万'],[p.med,'参考' + p.med + '万'],[b,'宽裕' + b + '万']];
+  }
+  return META[key].chips || [];
+}
+
+function rowHTML(key){
+  if (key === 'city') return `
+    <div class="row city-row">
+      <span class="ric" style="background:#FFF0C2">📍</span>
+      <span class="rt"><b>定居城市</b><span>切换即套用参考价，可逐项微调</span></span>
+      <span class="rel-picker">
+        <button class="rel-btn" data-city="tier1" type="button">一线</button>
+        <button class="rel-btn" data-city="tier2" type="button">二线</button>
+        <button class="rel-btn" data-city="other" type="button">其他</button>
+      </span>
+      <div class="city-ref" id="cityHint"></div>
+    </div>`;
+  if (key === 'rel') return `
+    <div class="row rel-row">
+      <span class="ric" style="background:#E3EBFF">🤝</span>
+      <span class="rt"><b>关系状态</b><span>单身 / 有伴侣（不预设婚恋模式，只影响关系月支出）</span></span>
+      <span class="rel-picker">
+        <button class="rel-btn" data-rel="single" type="button">单身</button>
+        <button class="rel-btn" data-rel="partner" type="button">有伴侣</button>
+      </span>
+    </div>`;
+  const m = META[key];
+  const only3 = key === 'years' ? ' only3' : '';
+  if (key === 'n') return `
+    <div class="row kids" data-kidrow>
+      <span class="ric" style="background:#FFE1EA">👶</span>
+      <span class="rt"><b>想养几个孩子</b><span>0就是丁克；成本按城市参考</span></span>
+      <span class="stepper">
+        <button class="stepbtn" data-kid="-1" type="button" aria-label="减少">−</button>
+        <em id="kidNum">1</em>
+        <button class="stepbtn" data-kid="1" type="button" aria-label="增加">+</button>
+      </span>
+    </div>`;
+  return `
+    <button class="row${only3}" data-open="${key}" type="button">
+      <span class="ric" style="background:${m.bg}">${m.icon}</span>
+      <span class="rt"><b>${m.label}</b><span>${m.hint}</span></span>
+      <span class="rv"><em data-rv="${key}"></em><i>${m.unit}</i><u>›</u></span>
+    </button>`;
+}
+
+function buildInputs(){
+  let html = '';
+  GROUPS.forEach(g => {
+    html += `<div class="grp"><span>${g.title} · ${g.sub}</span></div>`;
+    g.keys.forEach(k => { html += rowHTML(k); });
+  });
+  $('#inputCard').innerHTML = html;
+  $('#advRows').innerHTML = ['ret','inf','gEdu','gMed'].map(rowHTML).join('');
+}
+
+function rowText(key){
+  const m = META[key], v = S[key];
+  if (m.dec) return (+v).toFixed(m.dec).replace(/\.0$/,'');
+  return Math.round(v).toLocaleString('zh-CN');
+}
+
+const anim = {};
+function rollTo(el, target, fmt, fast){
+  const from = anim[el.id] ?? 0; anim[el.id] = target;
+  cancelAnimationFrame(el._raf);
+  if (fast){ el.textContent = fmt(target); return; }
+  const t0 = performance.now(), dur = 450;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(from + (target - from) * e);
+    if (p < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+
+/* 搭子探针（统一入口，保证各处口径一致）
+   恩格斯：用社会分工替代个体再生产
+   西方经济学：规模经济 − 交易成本 = 净效应
+   按固定比例：生活费−15%、人情−30% */
+function buddyState(st){
+  return Object.assign({}, st, {
+    x: Math.round(st.x * 0.85),
+    relCost: Math.round((st.relCost || 0) * 0.7)
+  });
+}
+function buddyMonthlySave(st){
+  const b = buddyState(st);
+  return (st.x - b.x) + ((st.relCost || 0) - b.relCost);
+}
+
+function renderTrade(baseEta){
+  const el = $('#trade'); if (!el) return;
+  if (baseEta === undefined) baseEta = yearsToFreedom(S);
+
+  const probes = [];
+  const kidAnnual = kidAnnualOf(S);
+  if (S.n < 6) probes.push({ icon:'👶', label:'再要一个孩子', st2:Object.assign({}, S, { n:S.n + 1 }), extra: kidAnnual });
+  else probes.push({ icon:'👶', label:'少养一个孩子', st2:Object.assign({}, S, { n:S.n - 1 }), extra: -kidAnnual });
+
+  if (S.rel === 'single') probes.push({ icon:'🤝', label:'有伴侣', st2:Object.assign({}, S, { rel:'partner', relCost:REL_COST.partner }) });
+  else probes.push({ icon:'🕊', label:'恢复单身', st2:Object.assign({}, S, { rel:'single', relCost:REL_COST.single }) });
+
+  if (S.x > 0 || S.relCost > 0){
+    probes.push({ icon:'🧩', label:'把需求拆成搭子', st2: buddyState(S) });
+  }
+
+  if (S.life + 5 <= 105) probes.push({ icon:'🏁', label:'多活5年', st2:Object.assign({}, S, { life:S.life + 5 }) });
+  else probes.push({ icon:'🏁', label:'少活5年', st2:Object.assign({}, S, { life:S.life - 5 }) });
+
+  if (S.x + 1000 <= 100000) probes.push({ icon:'🍜', label:'每月多花1,000', st2:Object.assign({}, S, { x:S.x + 1000 }) });
+  else probes.push({ icon:'🍜', label:'每月少花1,000', st2:Object.assign({}, S, { x:S.x - 1000 }) });
+
+  const d0 = flowsAt(S, 0).net;
+  const rows = probes.map(p => {
+    const dNeed = flowsAt(p.st2, 0).net - d0;
+    const etaAlt = yearsToFreedom(p.st2, p.extra || 0);
+    let time = '';
+    if (baseEta !== null && etaAlt !== null){
+      const dy = etaAlt - baseEta;
+      if (Math.abs(dy) < 0.05) time = '几乎不改变时间';
+      else if (dy > 0) time = `晚自由${dy.toFixed(1)}年`;
+      else time = `早自由${(-dy).toFixed(1)}年`;
+    } else if (baseEta !== null && etaAlt === null){
+      time = '到寿命前都到不了';
+    }
+    const sign = dNeed >= 0 ? '+' : '−';
+    const money = sign + fmtWan(Math.abs(dNeed));
+    return `<div class="tr"><span class="tri">${p.icon}</span><span class="trt">${p.label}</span><span class="trv">${money}${time ? ' · ' + time : ''}</span></div>`;
+  }).join('');
+
+  const rp = (realRateOf(S) * 100).toFixed(1);
+  const buddySave = buddyMonthlySave(S);
+  const buddyTip = buddySave > 0
+    ? `搭子按生活费−15%、人情−30%探针（每月省${yuan(buddySave)}元）。`
+    : '';
+  const foot = (S.savings > 0 ? `按每月能存${yuan(S.savings)}元、实际回报${rp}%估算（收入不变，多养孩子先挤占当月储蓄）。` : `按实际回报${rp}%估算。`)
+    + buddyTip
+    + '爱情、健康、享受都标了价——想清楚，拿哪一样去换自由。';
+  el.innerHTML = `<div class="trade-head"><span class="trade-tag">取舍</span><div><h3>人不能既要又要</h3><p>每多要一样，自由就晚一点到。</p></div></div>
+    <div class="trade-list">${rows}</div><p class="trade-foot">${foot}</p>`;
+}
+
+function lifeOptions(){
+  const clamp = v => Math.min(105, Math.max(70, Math.round(v)));
+  let arr = [S.life - 5, S.life, S.life + 5].map(clamp);
+  let uniq = [...new Set(arr)].sort((a, b) => a - b);
+  if (uniq.length < 3){
+    for (const d of [-10, 10, -15, 15]){
+      const v = clamp(S.life + d);
+      if (!uniq.includes(v)) uniq.push(v);
+      if (uniq.length === 3) break;
+    }
+    uniq.sort((a, b) => a - b);
+  }
+  return uniq.slice(0, 3);
+}
+
+function render(fast){
+  const c = calc();
+  const r = realRateOf(S), rp = r * 100;
+  const eta = yearsToFreedom(S);
+
+  document.querySelectorAll('[data-rv]').forEach(el => { el.textContent = rowText(el.dataset.rv); });
+  const kidEl = $('#kidNum'); if (kidEl) kidEl.textContent = S.n;
+  document.querySelectorAll('.rel-btn[data-rel]').forEach(b => {
+    b.classList.toggle('on', b.dataset.rel === S.rel);
+  });
+  document.querySelectorAll('.rel-btn[data-city]').forEach(b => {
+    b.classList.toggle('on', b.dataset.city === S.city);
+  });
+  const cityHint = $('#cityHint');
+  if (cityHint){
+    const p = cityOf(S);
+    cityHint.textContent = `参考：生活费${p.x/10000}万/月 · 房租${yuan(p.rent)} · 养娃${p.kid}万/个 · 房价${p.house}万 · 医疗${p.med}万`;
+  }
+
+  const warnEl = $('#warn'), warns = [];
+  if (r <= 0) warns.push('实际回报率 ≤ 0：钱的实际购买力会缩水，下面已按负回报计算。建议调高回报率或调低通胀率。');
+  if (S.life <= S.age) warns.push('预期寿命没有大于当前年龄，已按还剩1年计算。');
+  if (S.elder > 0 && S.support > 0) warns.push('同时填了「给家人养老」和「被家人托举」：请确认不是同一笔钱来回转，只填净额更清楚。');
+  if (mode === 3 && S.years >= c.T) warns.push(`目标年限${S.years}年已达到/超过剩余寿命${c.T}年：那之后不需要本金，请把目标调到${Math.max(1, c.T - 1)}年以内才有意义。`);
+  warnEl.hidden = !warns.length;
+  warnEl.innerHTML = warns.map(w => `<div>${w}</div>`).join('');
+
+  const basisEl = $('#heroBasis'), label = $('#heroLabel'), lvlEl = $('#heroLevel'), realEl = $('#heroReal');
+  realEl.textContent = `实际回报${rp.toFixed(1)}%`;
+
+  const barWrap = $('#barWrap'), cmpWrap = $('#cmpWrap'), pgWrap = $('#progress'), funEl = $('#fun');
+  const bigNum = $('#bigNum'), bigUnit = $('#bigUnit'), pgEta = $('#pgEta');
+
+  if (mode === 1){
+    label.textContent = '你的自由价码';
+    basisEl.textContent = `到${S.life}岁 · 还剩${c.T}年`;
+    const p = wanParts(c.total);
+    bigUnit.textContent = p.u;
+    rollTo(bigNum, c.total, v => wanParts(v).n, fast);
+
+    const lv = level1(c.total);
+    lvlEl.textContent = lv[0] + ' ' + lv[1]; lvlEl.style.background = lv[2];
+
+    const parts = [];
+    if (c.lifePV + c.rentPV > 0) parts.push(['日常生活', c.lifePV + c.rentPV, COLORS.life]);
+    if (c.relPV > 0) parts.push(['人情/关系', c.relPV, COLORS.rel]);
+    if (c.kidsPV > 0) parts.push(['养娃', c.kidsPV, COLORS.kid]);
+    if (c.medPV > 0) parts.push(['医疗', c.medPV, COLORS.med]);
+    if (c.house > 0) parts.push(['买房', c.house, COLORS.house]);
+    if (c.elderPV > 0) parts.push(['父母养老', c.elderPV, COLORS.elder]);
+    if (!parts.length) parts.push(['日常生活', 1, COLORS.life]);
+    const gross = Math.max(1, parts.reduce((s, x) => s + x[1], 0));
+    $('#bar').innerHTML = parts.map(x => `<i style="width:${(x[1]/gross*100).toFixed(1)}%;background:${x[2]}"></i>`).join('');
+    let lg = parts.map(x => `<div class="lg"><span class="dot" style="background:${x[2]}"></span><span class="t">${x[0]}</span><b>${fmtWan(x[1])}</b></div>`).join('');
+    if (c.pensionPV > 0) lg += `<div class="lg neg"><span class="dot" style="background:${COLORS.neg}"></span><span class="t">退休金抵扣</span><b>− ${fmtWan(c.pensionPV)}</b></div>`;
+    if (c.supportPV > 0) lg += `<div class="lg neg"><span class="dot" style="background:${COLORS.neg}"></span><span class="t">托举抵扣</span><b>− ${fmtWan(c.supportPV)}</b></div>`;
+    $('#legend').innerHTML = lg;
+    barWrap.hidden = false;
+
+    cmpWrap.hidden = false;
+    $('#compare').innerHTML = lifeOptions().map(v => {
+      const t = Math.max(0, flowsAt(Object.assign({}, S, { life:v }), 0).net);
+      return `<button class="cmp${v === S.life ? ' on' : ''}" data-life="${v}" type="button"><small>活到${v}岁</small><b>${fmtWan(t)}</b></button>`;
+    }).join('');
+
+    pgWrap.hidden = false;
+    const pct = c.total > 0 ? S.asset * 1e4 / c.total * 100 : 100;
+    const done = pct >= 100;
+    $('#pgText').innerHTML = c.total <= 0
+      ? `按现在的现金流，不靠本金也能覆盖到<b>${S.life}</b>岁`
+      : done
+        ? `现有资产<b>${fmtWan(S.asset*1e4)}</b>，已经越过自由线`
+        : `已攒<b>${fmtWan(S.asset*1e4)}</b> · 还差<b>${fmtWan(Math.max(0, c.total - S.asset*1e4))}</b>`;
+    $('#pgPct').textContent = (done ? 100 : pct).toFixed(0) + '%';
+    const fill = $('#pgFill'); fill.style.width = Math.min(100, pct) + '%'; fill.classList.toggle('done', done);
+
+    if (S.savings <= 0){
+      pgEta.innerHTML = '把「每月存款」填上，就能算出还要几年。';
+    } else if (eta === null){
+      pgEta.innerHTML = `按每月存<b>${yuan(S.savings)}</b>元，到${S.life}岁仍达不到那时的自由线——要么多存，要么少要。`;
+    } else if (eta <= 0.05){
+      pgEta.innerHTML = `按每月存<b>${yuan(S.savings)}</b>元，你现在就可以停下。`;
+    } else {
+      pgEta.innerHTML = `按每月存<b>${yuan(S.savings)}</b>元，约<b>${eta.toFixed(1)}年</b>后（${Math.round(S.age + eta)}岁）够到那时的自由线。`;
+    }
+
+    const loc = cityOf(S);
+    const lines = [
+      `📜 马克思：自由线 = 买断未来${c.T}年「必要劳动时间」的价码——劳动力再生产所需生活资料的现值（「每月生活费 × 12 + 房租 + 人情 + 养老」等消费端的现值）。`,
+      `🏛 恩格斯（《家庭、私有制和国家的起源》）：个体家庭把社会化的再生产私有化，是成本个体化的根源；关系/家庭是再生产的组织形式，不是婚恋本身。`,
+      `📊 官方口径：可支配收入（国家统计局）= 总收入 − 个税 − 社保，是收入端；本工具「每月生活费」是消费端（对应统计局八大类非居住项），二者不混用。`,
+      `📍 定居${loc.name}：生活费+房租每月<b>${yuan(S.x + S.rent)}</b>元${S.relCost > 0 ? '，关系/人情' + yuan(S.relCost) + '元' : '，不设关系开销'}。`,
+      `⏳ 生命有限：只规划到<b>${S.life}</b>岁（还剩${c.T}年），不假设钱永远花不完。`
+    ];
+    if (S.n > 0) lines.push(`👶 ${loc.short}养大1个孩子约<b>${loc.kid}万</b>（到18岁），${S.n}个折现<b>${fmtWan(c.kidsPV)}</b>，教育额外涨价。`);
+    if (c.relPV > 0) lines.push(`🎁 ${REL_LABEL[S.rel]}：关系/人情每月<b>${yuan(S.relCost)}</b>元 × ${c.T}年，折现<b>${fmtWan(c.relPV)}</b>；只算你自己掏的钱。`);
+    else lines.push(`🎁 ${REL_LABEL[S.rel]}：关系/人情支出为0，自由线不含这项。`);
+    if (c.elderPV > 0) lines.push(`👴 给家人养老每月<b>${yuan(S.elder)}</b>元 × ${c.T}年（持续到${S.life}岁），折现<b>${fmtWan(c.elderPV)}</b>。`);
+    if (c.supportPV > 0) lines.push(`🫶 被家人托举每月<b>${yuan(S.support)}</b>元 × ${c.T}年（持续到${S.life}岁），抵掉<b>${fmtWan(c.supportPV)}</b>。`);
+
+    const buddySave = buddyMonthlySave(S);
+    if (buddySave > 0){
+      const bSt = buddyState(S);
+      const dNeed = flowsAt(bSt, 0).net - flowsAt(S, 0).net;
+      lines.push(`🧩 搭子协作（恩格斯：用社会分工替代个体再生产；西方经济学：规模经济 > 交易成本）：把饭搭子/健身搭子/旅行搭子等需求拆开，生活费−15%、人情−30%，每月约省<b>${yuan(buddySave)}</b>元，自由线降<b>${fmtWan(Math.abs(dNeed))}</b>。`);
+    }
+
+    if (c.total <= 0){
+      lines.push('🎉 按现在的现金流，不需要额外本金也能覆盖全部预算。');
+    } else {
+      const yrs = yearsToAccumulate(c.total, 10000, c.r);
+      lines.push(yrs === null
+        ? '💼 实际回报为负，月薪1万全存也追不上这张账单。'
+        : `💼 若没有本金、月薪1万全存，攒够今天的数字要<b>${yrs > 80 ? '80+' : yrs.toFixed(1)}年</b>。`);
+    }
+    funEl.innerHTML = lines.map(l => `<span class="ln">${l}</span>`).join('');
+  }
+
+  else if (mode === 2){
+    label.textContent = `有${fmtWan(S.asset*1e4)}，不上班每月总预算`;
+    basisEl.textContent = `到${S.life}岁 · 还剩${c.T}年`;
+    const base = flowsAt(Object.assign({}, S, { x:0, rent:0, relCost:0 }), 0).net;
+    const monthly = (S.asset * 1e4 - base) / (12 * c.F);
+    const committed = S.rent + S.relCost;
+    const pure = monthly - committed;
+
+    barWrap.hidden = true; cmpWrap.hidden = true; pgWrap.hidden = true;
+
+    if (monthly > 0){
+      bigUnit.textContent = '元';
+      rollTo(bigNum, monthly, v => yuan(v), fast);
+      const lv2 = pure < 0 ? ['😥','还不够付房租和人情','#FFE1EA'] : monthly < 4000 ? ['🥲','省着点花','#FFE1EA'] : monthly < 10000 ? ['🙂','小日子过得去','#FFF0C2'] : monthly < 25000 ? ['😎','可以安心躺平','#D9F7EF'] : ['🤑','放肆去生活','#EDE4FF'];
+      lvlEl.textContent = lv2[0] + ' ' + lv2[1]; lvlEl.style.background = lv2[2];
+      const lines = [`⏳ 生命有限：只规划到${S.life}岁（还剩${c.T}年），本金按年花完。`];
+      if (base > 0) lines.push(`🧾 先给养娃、父母养老、看病、买房留出<b>${fmtWan(base)}</b>（已扣退休金、托举），其余才归生活。`);
+      else lines.push('🧾 养娃、父母养老、看病、买房这些大项，已被退休金/托举覆盖，不必额外预留本金。');
+      if (S.relCost > 0) lines.push(`🎁 关系状态「${REL_LABEL[S.rel]}」，关系/人情每月<b>${yuan(S.relCost)}</b>元，已算进下面这笔总预算。`);
+      if (committed > 0){
+        lines.push(pure >= 0
+          ? `🔑 每月总预算含房租<b>${yuan(S.rent)}</b> + 关系/人情<b>${yuan(S.relCost)}</b>，扣掉后纯生活费可花<b>${yuan(pure)}</b>元。`
+          : `⚠ 每月总预算<b>${yuan(monthly)}</b>元，连房租+人情（<b>${yuan(committed)}</b>元）都覆盖不了，还差<b>${yuan(-pure)}</b>元/月。`);
+      }
+      if (c.pensionPV > 0) lines.push(`🧓 退休金从${S.pensionAge}岁起，已折成今天的<b>${fmtWan(c.pensionPV)}</b>。`);
+      if (S.elder > 0) lines.push(`👴 给家人养老<b>${yuan(S.elder)}</b>元/月，持续到${S.life}岁。`);
+      if (S.support > 0) lines.push(`🫶 被家人托举<b>${yuan(S.support)}</b>元/月，持续到${S.life}岁，已抵减。`);
+      const buddySave = buddyMonthlySave(S);
+      if (buddySave > 0){
+        const bSt = buddyState(S);
+        const bBase = flowsAt(Object.assign({}, bSt, { x:0, rent:0, relCost:0 }), 0).net;
+        const bMonthly = (S.asset * 1e4 - bBase) / (12 * c.F);
+        const delta = bMonthly - monthly;
+        if (delta > 0) lines.push(`🧩 把需求拆成搭子（恩格斯：社会分工替代个体再生产；西方经济学：规模经济 > 交易成本）：每月可多花约<b>${yuan(delta)}</b>元。`);
+      }
+      lines.push(`📅 相当于每天<b>${yuan(monthly / 30)}元</b>（含房租、人情）。`);
+      funEl.innerHTML = lines.map(l => `<span class="ln">${l}</span>`).join('');
+    } else {
+      bigUnit.textContent = '元';
+      anim['bigNum'] = 0; cancelAnimationFrame(bigNum._raf); bigNum.textContent = '0';
+      lvlEl.textContent = '😅 还差一点点'; lvlEl.style.background = '#FFE1EA';
+      const gap = Math.max(0, base - S.asset * 1e4);
+      funEl.innerHTML = `<span class="ln"><b>现在的钱还不够覆盖大项开支</b></span>`
+        + `<span class="ln">🧾 养娃 + 父母养老 + 看病 + 买房，扣掉退休金、托举后还要<b>${fmtWan(Math.max(0, base))}</b>；这还没算每月生活费、房租和人情。</span>`
+        + `<span class="ln">📉 按${fmtWan(S.asset*1e4)}现有资产，还差<b>${fmtWan(gap)}</b>。</span>`;
+    }
+  }
+
+  else {
+    label.textContent = '按时自由，每月要存';
+    const target = targetAtYears(S, S.years);
+    const beyond = S.years >= c.T;
+    basisEl.textContent = beyond ? `${S.years}年后已超过预期寿命（${S.life}岁）` : `${S.years}年后（${S.age + S.years}岁）需${fmtWan(target)}`;
+    barWrap.hidden = true; cmpWrap.hidden = true; pgWrap.hidden = true;
+
+    bigUnit.textContent = '元';
+    const per = perMonthForYears(S, S.years);
+    const fvNow = S.asset * 1e4 * Math.pow(1 + r, S.years);
+    const need = target - fvNow;
+
+    if (beyond){
+      anim['bigNum'] = 0; cancelAnimationFrame(bigNum._raf); bigNum.textContent = '0';
+      lvlEl.textContent = '⏳ 目标超出寿命'; lvlEl.style.background = '#FFF0C2';
+      funEl.innerHTML = `<span class="ln">你只规划到<b>${S.life}</b>岁（还剩${c.T}年），${S.years}年后已不需要本金。</span>`
+        + `<span class="ln">把「目标年限」调到<b>${Math.max(1, c.T - 1)}年以内</b>，才能算出有意义的每月储蓄。</span>`;
+    } else if (need <= 0){
+      anim['bigNum'] = 0; cancelAnimationFrame(bigNum._raf); bigNum.textContent = '0';
+      lvlEl.textContent = '🎉 你已经自由了'; lvlEl.style.background = '#D9F7EF';
+      funEl.innerHTML = `<span class="ln">🏦 现有的<b>${fmtWan(S.asset*1e4)}</b>按${rp.toFixed(1)}%实际回报，${S.years}年后约<b>${fmtWan(fvNow)}</b></span>`
+        + `<span class="ln">🎯 ${S.age + S.years}岁时只需<b>${fmtWan(target)}</b>，不用再往里存</span>`;
+    } else {
+      rollTo(bigNum, per, v => yuan(v), fast);
+      const lv3 = per < 5000 ? ['💪','咬咬牙能做到','#D9F7EF'] : per < 15000 ? ['🔥','得认真搞钱','#FFF0C2'] : per < 50000 ? ['🫠','压力有点大','#FFE1EA'] : ['🚀','建议换个活法','#EDE4FF'];
+      lvlEl.textContent = lv3[0] + ' ' + lv3[1]; lvlEl.style.background = lv3[2];
+      const lines = [];
+      lines.push(`🎯 ${S.years}年后（${S.age + S.years}岁）需要<b>${fmtWan(target)}</b>`);
+      lines.push(`📅 相当于每天存<b>${yuan(per / 30)}元</b>（不含生活费）`);
+      if (S.years + 5 < c.T) lines.push(`🐢 多给自己5年，每月只要存<b>${yuan(perMonthForYears(S, S.years + 5))}元</b>`);
+      const buddySave = buddyMonthlySave(S);
+      if (buddySave > 0){
+        const bSt = buddyState(S);
+        const bPer = perMonthForYears(bSt, S.years);
+        const dPer = per - bPer;
+        if (dPer > 0) lines.push(`🧩 把需求拆成搭子（社会分工替代个体再生产）：每月可少存约<b>${yuan(dPer)}</b>元。`);
+      }
+      if (S.savings > 0){
+        const gapM = per - S.savings;
+        if (eta === null) lines.push(`🏦 你每月能存${yuan(S.savings)}，按这个节奏到${S.life}岁仍到不了`);
+        else if (gapM > 0) lines.push(`🏦 你每月能存${yuan(S.savings)}，还差<b>${yuan(gapM)}元/月</b>；按这个节奏约${eta.toFixed(1)}年自由`);
+        else lines.push(`🏦 你每月能存${yuan(S.savings)}，够；按这个节奏约<b>${eta.toFixed(1)}年</b>自由`);
+      }
+      funEl.innerHTML = lines.map(l => `<span class="ln">${l}</span>`).join('');
+    }
+  }
+
+  if (!fast) renderTrade(eta);
+}
+
+let cur = null;
+const sheetWrap = $('#sheetWrap');
+function updateChips(){
+  if (!cur) return;
+  document.querySelectorAll('#shChips .chip').forEach(b => b.classList.toggle('on', +b.dataset.cv === S[cur]));
+}
+function liveText(){
+  const c = calc();
+  if (mode === 1) return '自由线' + fmtWan(c.total);
+  if (mode === 2){
+    const base = flowsAt(Object.assign({}, S, { x:0, rent:0, relCost:0 }), 0).net;
+    const monthly = (S.asset * 1e4 - base) / (12 * c.F);
+    return monthly > 0 ? '每月总预算' + yuan(monthly) + '元' : '还不够，差' + fmtWan(Math.max(0, base - S.asset*1e4));
+  }
+  const per = perMonthForYears(S, S.years);
+  return per <= 0 ? '已经自由了 🎉' : '每月要存' + yuan(per) + '元';
+}
+function liveSheet(){ $('#shLive').textContent = liveText(); }
+
+function openSheet(key){
+  cur = key;
+  const m = META[key];
+  $('#shIcon').textContent = m.icon; $('#shIcon').style.background = m.bg;
+  $('#shTitle').textContent = m.label; $('#shHint').textContent = m.hint;
+  $('#shUnit').textContent = m.unit;
+  const rng = $('#shRange'); rng.min = m.min; rng.max = m.max; rng.step = m.step; rng.value = S[key];
+  $('#shVal').value = S[key];
+  $('#shChips').innerHTML = chipsFor(key).map(x => `<button class="chip" data-cv="${x[0]}" type="button">${x[1]}</button>`).join('');
+  updateChips();
+  liveSheet();
+  sheetWrap.classList.add('on'); sheetWrap.setAttribute('aria-hidden', 'false');
+  document.documentElement.classList.add('lock');
+}
+function closeSheet(){
+  cur = null;
+  sheetWrap.classList.remove('on'); sheetWrap.setAttribute('aria-hidden', 'true');
+  document.documentElement.classList.remove('lock');
+  render(false);
+}
+function setVal(key, raw, src){
+  const m = META[key];
+  let v = parseFloat(raw); if (isNaN(v)) return;
+  v = Math.min(m.max, Math.max(m.min, v));
+  const f = Math.pow(10, m.dec || 0); v = Math.round(v * f) / f;
+  S[key] = v;
+  if (cur === key){
+    const rng = $('#shRange'), box = $('#shVal');
+    if (src !== 'range') rng.value = v;
+    if (src !== 'box') box.value = v;
+  }
+  updateChips();
+  render(true);
+  liveSheet();
+}
+
+function bindEvents(){
+  document.addEventListener('click', e => {
+    const open = e.target.closest('[data-open]');
+    if (open){ openSheet(open.dataset.open); return; }
+    const kid = e.target.closest('[data-kid]');
+    if (kid){
+      S.n = Math.min(6, Math.max(0, S.n + (+kid.dataset.kid)));
+      render(false);
+      return;
+    }
+    const cityBtn = e.target.closest('[data-city]');
+    if (cityBtn){
+      const key = cityBtn.dataset.city;
+      if (key === S.city || !CITY[key]) return;
+      const p = CITY[key];
+      S.city = key; S.x = p.x; S.rent = p.rent; S.m = p.med;
+      if (S.h > 0) S.h = p.house;
+      render(false);
+      toast(`已套用「${p.name}」参考价 · 可逐项微调`);
+      return;
+    }
+    const relBtn = e.target.closest('.rel-btn[data-rel]');
+    if (relBtn){
+      const rel = relBtn.dataset.rel;
+      if (!REL_COST.hasOwnProperty(rel) || rel === S.rel) return;
+      S.rel = rel;
+      S.relCost = REL_COST[rel];
+      render(false);
+      toast(`已切换：${REL_LABEL[rel]} · 人情${yuan(REL_COST[rel])}/月`);
+      return;
+    }
+    const lifeBtn = e.target.closest('[data-life]');
+    if (lifeBtn){ setVal('life', +lifeBtn.dataset.life, 'cmp'); return; }
+    const chip = e.target.closest('#shChips .chip');
+    if (chip && cur){ setVal(cur, chip.dataset.cv, 'chip'); return; }
+    if (e.target.closest('[data-close]')) { closeSheet(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (sheetWrap.classList.contains('on')) closeSheet();
+    else if ($('#modal').classList.contains('on')) $('#modal').classList.remove('on');
+  });
+
+  document.querySelectorAll('#modes .mode').forEach(b => b.addEventListener('click', () => {
+    mode = +b.dataset.mode;
+    document.querySelectorAll('#modes .mode').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('.only3').forEach(el => { el.hidden = mode !== 3; });
+    render(false);
+  }));
+
+  $('#shRange').addEventListener('input', e => { if (cur) setVal(cur, e.target.value, 'range'); });
+  $('#shVal').addEventListener('input', e => {
+    if (!cur) return;
+    const m = META[cur], v = parseFloat(e.target.value);
+    if (isNaN(v)) return;
+    if (v < m.min || v > m.max) return;
+    setVal(cur, v, 'box');
+  });
+  $('#shVal').addEventListener('blur', e => {
+    if (!cur) return;
+    setVal(cur, e.target.value, 'box');
+    e.target.value = S[cur];
+  });
+  $('#shMinus').addEventListener('click', () => { if (cur) setVal(cur, +(S[cur] - META[cur].step).toFixed(2), 'step'); });
+  $('#shPlus').addEventListener('click', () => { if (cur) setVal(cur, +(S[cur] + META[cur].step).toFixed(2), 'step'); });
+
+  $('#resetBtn').addEventListener('click', () => {
+    S = Object.assign({}, DEFAULTS);
+    render(false); toast('已重置为默认值');
+  });
+}
+
+function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const FONT = '-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+function makeCard(){
+  const W = 1080, H = 1440, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), c = calc();
+  ctx.fillStyle = '#FFF7EC'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle = '#F3DFC2';
+  for (let x = 20; x < W; x += 36) for (let y = 20; y < H; y += 36){ ctx.beginPath(); ctx.arc(x,y,2,0,Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = '#2B2118'; rr(ctx, 78, 128, 940, 1200, 48); ctx.fill();
+  ctx.fillStyle = '#fff'; rr(ctx, 64, 112, 940, 1200, 48); ctx.fill();
+  ctx.lineWidth = 6; ctx.strokeStyle = '#2B2118'; ctx.stroke();
+
+  ctx.textAlign = 'center'; ctx.fillStyle = '#2B2118';
+  ctx.font = `900 46px ${FONT}`; ctx.fillText('我的自由线报告', 534, 218);
+  ctx.font = `64px ${FONT}`; ctx.fillText('💰', 534, 304);
+
+  let label, big, unit, lvl, lines = [];
+  const p = cityOf(S);
+  if (mode === 1){
+    const w = wanParts(c.total); label = '我的自由价码'; big = w.n; unit = w.u; lvl = level1(c.total);
+    lines = [
+      ['📍 ' + p.short + ' · ' + REL_LABEL[S.rel], '生活费+租房' + yuan(S.x + S.rent) + '/月'],
+      ['👶 孩子', S.n ? `${S.n}个 × ${p.kid}万` : '丁克'],
+      ['👴 父母养老', S.elder ? `${yuan(S.elder)}/月 × ${c.T}年` : '不给'],
+      ['🫶 家人托举', S.support ? `${yuan(S.support)}/月 × ${c.T}年` : '没有'],
+      ['🏥 医疗 · 🏠 买房', S.m + '万 · ' + (S.h ? S.h + '万' : '不买')],
+    ];
+  } else if (mode === 2){
+    const base = flowsAt(Object.assign({}, S, { x:0, rent:0, relCost:0 }), 0).net;
+    const monthly = Math.max(0, (S.asset * 1e4 - base) / (12 * c.F));
+    const committed2 = S.rent + S.relCost;
+    label = `有${S.asset}万，不上班每月总预算`; big = yuan(monthly); unit = '元';
+    lvl = monthly <= 0 ? ['😅','还差一点点','#FFE1EA'] : monthly < committed2 ? ['😥','还不够付房租和人情','#FFE1EA'] : monthly < 4000 ? ['🥲','省着点花','#FFE1EA'] : monthly < 10000 ? ['🙂','小日子过得去','#FFF0C2'] : monthly < 25000 ? ['😎','可以安心躺平','#D9F7EF'] : ['🤑','放肆去生活','#EDE4FF'];
+    lines = [
+      ['🏦 现有资产', S.asset + '万'],
+      ['📍 ' + p.short + ' · ' + REL_LABEL[S.rel], '人情' + yuan(S.relCost) + '/月'],
+      ['👶 孩子', S.n ? `${S.n}个 × ${p.kid}万` : '丁克'],
+      ['📅 每天能花', yuan(monthly / 30) + '元'],
+    ];
+  } else {
+    const target = targetAtYears(S, S.years);
+    const per = perMonthForYears(S, S.years);
+    label = `想${S.years}年后自由，每月要存`; big = yuan(per); unit = '元';
+    lvl = per <= 0 ? ['🎉','已经自由了','#D9F7EF'] : per < 5000 ? ['💪','咬咬牙能做到','#D9F7EF'] : per < 15000 ? ['🔥','得认真搞钱','#FFF0C2'] : per < 50000 ? ['🫠','压力有点大','#FFE1EA'] : ['🚀','建议换个活法','#EDE4FF'];
+    lines = [
+      ['🎯 那时需要', fmtWan(target)],
+      ['🏦 现在已有', S.asset + '万'],
+      ['📍 ' + p.name, REL_LABEL[S.rel] + ' · ' + (S.n ? S.n + '个娃' : '丁克')],
+      ['👴 父母养老', S.elder ? `${yuan(S.elder)}/月 × ${c.T}年` : '不给'],
+      ['📅 每天要存', yuan(per / 30) + '元'],
+    ];
+  }
+
+  ctx.font = `700 34px ${FONT}`; ctx.fillStyle = '#8A7A6B'; ctx.fillText(label, 534, 398);
+  ctx.fillStyle = '#2B2118';
+  let fs = 170; ctx.font = `900 ${fs}px ${FONT}`;
+  while (ctx.measureText(big).width > 720 && fs > 80){ fs -= 8; ctx.font = `900 ${fs}px ${FONT}`; }
+  const bw = ctx.measureText(big).width;
+  ctx.font = `900 64px ${FONT}`; const uw = ctx.measureText(unit).width;
+  const sx = 534 - (bw + 12 + uw) / 2;
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FFC93C'; ctx.fillRect(sx - 10, 528, bw + 20 + uw + 12, 46);
+  ctx.fillStyle = '#2B2118'; ctx.font = `900 ${fs}px ${FONT}`; ctx.fillText(big, sx, 568);
+  ctx.font = `900 64px ${FONT}`; ctx.fillText(unit, sx + bw + 12, 568);
+
+  ctx.textAlign = 'center'; ctx.font = `800 38px ${FONT}`;
+  const lt = lvl[0] + ' ' + lvl[1], lw = ctx.measureText(lt).width + 60;
+  ctx.fillStyle = lvl[2]; rr(ctx, 534 - lw/2, 622, lw, 76, 38); ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#2B2118'; ctx.stroke();
+  ctx.fillStyle = '#2B2118'; ctx.fillText(lt, 534, 674);
+
+  ctx.textAlign = 'left';
+  lines.forEach((l, idx) => {
+    const y = 790 + idx * 92;
+    ctx.fillStyle = idx % 2 ? '#fff' : '#FFF7E6'; rr(ctx, 130, y - 56, 808, 80, 20); ctx.fill();
+    ctx.fillStyle = '#2B2118'; ctx.font = `600 34px ${FONT}`; ctx.fillText(l[0], 160, y);
+    ctx.textAlign = 'right'; ctx.font = `800 36px ${FONT}`; ctx.fillText(l[1], 908, y); ctx.textAlign = 'left';
+  });
+
+  ctx.textAlign = 'center'; ctx.fillStyle = '#8A7A6B'; ctx.font = `500 26px ${FONT}`;
+  ctx.fillText(`按实际年回报${(realRateOf(S)*100).toFixed(1)}%估算 · 只规划到${S.life}岁`, 534, 1222);
+  ctx.fillText('生命有限，量入为出：爱情、健康、自由都要取舍', 534, 1264);
+  ctx.fillStyle = '#2B2118'; ctx.font = `700 28px ${FONT}`;
+  ctx.fillText('自由线FREELINE · 自由有价，取舍有数', 540, 1388);
+  return cv.toDataURL('image/png');
+}
+
+let lastCard = '';
+function showCard(){
+  lastCard = makeCard();
+  $('#cardImg').src = lastCard;
+  $('#modal').classList.add('on');
+}
+$('#closeCard').addEventListener('click', () => $('#modal').classList.remove('on'));
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').classList.remove('on'); });
+$('#dlCard').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = lastCard; a.download = '我的自由线报告.png'; a.click();
+});
+
+function addActions(){
+  const wrap = document.createElement('div');
+  wrap.className = 'actions';
+  wrap.innerHTML = `
+    <button class="act primary" id="cardBtn" type="button">生成结果卡片</button>
+    <button class="act" id="copyBtn" type="button">复制结论</button>`;
+  document.querySelector('.result').appendChild(wrap);
+  $('#cardBtn').addEventListener('click', showCard);
+  $('#copyBtn').addEventListener('click', copySummary);
+}
+function summaryText(){
+  const c = calc();
+  const p = cityOf(S);
+  if (mode === 1){
+    const eta = yearsToFreedom(S);
+    const buddySave = buddyMonthlySave(S);
+    const buddyLine = buddySave > 0
+      ? `\n🧩 搭子协作（恩格斯：社会分工替代个体再生产；西方经济学：规模经济 > 交易成本）：每月约省${yuan(buddySave)}元，自由线降${fmtWan(Math.abs(flowsAt(buddyState(S),0).net - flowsAt(S,0).net))}。`
+      : '';
+    return `我的自由价码：${fmtWan(c.total)}（只规划到${S.life}岁，实际回报${(realRateOf(S)*100).toFixed(1)}%；定居${p.name} · ${REL_LABEL[S.rel]}）
+月生活费+房租${yuan(S.x + S.rent)}元 · 关系/人情${yuan(S.relCost)}元 · ${S.n ? S.n + '个孩子（' + p.kid + '万/个）' : '丁克'} · 给家人养老${yuan(S.elder)}/月×${c.T}年 · 被家人托举${yuan(S.support)}/月×${c.T}年 · 医疗${S.m}万 · 买房${S.h ? S.h + '万' : '不买'} · 退休金${S.pensionAge}岁起${yuan(S.pension)}元/月${eta !== null && S.savings > 0 ? `\n按每月存${yuan(S.savings)}元，约${eta.toFixed(1)}年后可以停下` : ''}${buddyLine}
+—— 来自「自由线」`;
+  }
+  if (mode === 2){
+    const base = flowsAt(Object.assign({}, S, { x:0, rent:0, relCost:0 }), 0).net;
+    const monthly = (S.asset * 1e4 - base) / (12 * c.F);
+    const buddySave = buddyMonthlySave(S);
+    const buddyLine = buddySave > 0
+      ? `\n🧩 拆成搭子后，每月可多花约${yuan((S.asset*1e4 - flowsAt(Object.assign({}, buddyState(S), {x:0, rent:0, relCost:0}), 0).net) / (12*c.F) - monthly)}元。`
+      : '';
+    return `有${S.asset}万，规划到${S.life}岁（${p.name} · ${REL_LABEL[S.rel]}），不上班每月总预算${yuan(Math.max(0, monthly))}元（含房租、关系/人情；实际回报${(realRateOf(S)*100).toFixed(1)}%）${buddyLine}
+—— 来自「自由线」`;
+  }
+  const target = targetAtYears(S, S.years);
+  const per = perMonthForYears(S, S.years);
+  const buddySave = buddyMonthlySave(S);
+  const buddyLine = buddySave > 0
+    ? `\n🧩 拆成搭子后，每月可少存约${yuan(per - perMonthForYears(buddyState(S), S.years))}元。`
+    : '';
+  return `想在${S.years}年后自由（${p.name} · ${REL_LABEL[S.rel]}），那时需要${fmtWan(target)}，现有${S.asset}万，每月要存${yuan(per)}元${buddyLine}
+—— 来自「自由线」`;
+}
+function copySummary(){
+  const text = summaryText();
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => toast('已复制结论'), () => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast('已复制结论'); } catch(e){ toast('复制失败，请手动选择'); }
+  ta.remove();
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1800);
+}
+
+buildInputs();
+addActions();
+bindEvents();
+document.querySelectorAll('.only3').forEach(el => { el.hidden = mode !== 3; });
+render(false);
+</script>
+</body>
+</html>
